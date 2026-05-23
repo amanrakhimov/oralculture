@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Орал қаласының тарихи және мәдени нысандарының интерактивті картасы">
+  <title>Орал тарихи және мәдени нысандары</title>
+
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-minimap@3.6.1/dist/Control.MiniMap.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.fullscreen@3.0.2/Control.FullScreen.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="loader" class="loader" aria-live="polite">
+    <div class="loader__ring"></div>
+    <p>Карта жүктелуде...</p>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand__mark">О</span>
+      <div>
+        <h1>Орал қаласының тарихи және мәдени нысандары</h1>
+        <p>Интерактивті карта</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <label class="search-box" for="searchInput">
+        <span aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" placeholder="Нысан атауын іздеу..." autocomplete="off">
+      </label>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Тақырыпты ауыстыру" title="Light / Dark">
+        <span class="theme-icon">☾</span>
+      </button>
+      <button id="sidebarToggle" class="icon-btn mobile-only" type="button" aria-label="Тізімді ашу" title="Тізім">
+        ☰
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <section class="panel intro-panel">
+        <p class="eyebrow">Жоба тақырыбы</p>
+        <h2>Тарихи мұра картасы</h2>
+        <p>Орал қаласындағы мәдени, сәулеттік және мемориалдық нысандарды бір картадан қараңыз.</p>
+      </section>
+
+      <section class="panel stats-panel">
+        <div class="section-title">
+          <h2>Статистика</h2>
+          <span id="visibleCount">0</span>
+        </div>
+        <div id="statsGrid" class="stats-grid"></div>
+      </section>
+
+      <section class="panel filter-panel">
+        <div class="section-title">
+          <h2>Сүзгі</h2>
+          <button id="resetFilters" class="text-btn" type="button">Барлығы</button>
+        </div>
+        <div id="categoryFilters" class="filter-list"></div>
+      </section>
+
+      <section class="panel list-panel">
+        <div class="section-title">
+          <h2>Нысандар</h2>
+          <span id="resultCount">51</span>
+        </div>
+        <div id="locationList" class="location-list"></div>
+      </section>
+    </aside>
+
+    <section class="map-wrap" aria-label="Интерактивті карта">
+      <div id="map"></div>
+    </section>
+  </main>
+
+  <div id="detailsModal" class="modal" aria-hidden="true">
+    <div class="modal__backdrop" data-close-modal></div>
+    <article class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button id="modalClose" class="modal__close" type="button" aria-label="Жабу">×</button>
+      <img id="modalImage" class="modal__image" src="" alt="">
+      <div class="modal__body">
+        <div class="modal__header">
+          <span id="modalCategory" class="category-badge"></span>
+          <button id="modalFavorite" class="favorite-btn" type="button"></button>
+        </div>
+        <h2 id="modalTitle"></h2>
+        <p id="modalCoordinates" class="modal__coords"></p>
+        <a id="modalCoordinateSource" class="modal__source modal__source--compact" href="#" target="_blank" rel="noopener noreferrer"></a>
+        <p id="modalDescription" class="modal__description"></p>
+        <a id="modalSource" class="modal__source" href="#" target="_blank" rel="noopener noreferrer">Фото дереккөзі</a>
+        <div class="modal__actions">
+          <button id="modalFlyTo" class="action-btn action-btn--primary" type="button">Картадан көрсету</button>
+          <button id="modalRoute" class="action-btn" type="button">Маршрут</button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://unpkg.com/leaflet-minimap@3.6.1/dist/Control.MiniMap.min.js"></script>
+  <script src="https://unpkg.com/leaflet.fullscreen@3.0.2/Control.FullScreen.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
