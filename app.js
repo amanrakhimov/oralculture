@@ -82,6 +82,10 @@ function cacheElements() {
   elements.modalSource = document.getElementById("modalSource");
   elements.modalFlyTo = document.getElementById("modalFlyTo");
   elements.modalRoute = document.getElementById("modalRoute");
+  elements.photoViewer = document.getElementById("photoViewer");
+  elements.photoViewerClose = document.getElementById("photoViewerClose");
+  elements.photoViewerImage = document.getElementById("photoViewerImage");
+  elements.photoViewerCaption = document.getElementById("photoViewerCaption");
 }
 
 function initializeMap() {
@@ -202,7 +206,7 @@ function createPopupContent(location) {
   const image = getLocationImage(location);
   return `
     <article class="map-popup">
-      <img class="popup-image" src="${image}" alt="${escapeHtml(location.name)}" loading="lazy" onerror="this.src='${categoryImages[location.category] || categoryImages["тарихи ғимарат"]}'">
+      <img class="popup-image js-photo-open" src="${image}" alt="${escapeHtml(location.name)}" loading="lazy" onclick="openPhotoViewer(${location.id})" onerror="this.src='${categoryImages[location.category] || categoryImages["тарихи ғимарат"]}'">
       <h3>${escapeHtml(location.name)}</h3>
       <p><strong>Координаттары:</strong> ${location.lat.toFixed(4)}, ${location.lng.toFixed(4)}</p>
       <p>${escapeHtml(description)}</p>
@@ -310,7 +314,7 @@ function renderStats(items) {
 function renderLocationList(items) {
   elements.locationList.innerHTML = items.map((location, index) => `
     <article class="location-card" data-id="${location.id}" tabindex="0" style="animation-delay: ${Math.min(index * 18, 420)}ms">
-      <img class="location-card__image" src="${getLocationImage(location)}" alt="${escapeHtml(location.name)}" loading="lazy" onerror="this.src='${categoryImages[location.category] || categoryImages["тарихи ғимарат"]}'">
+      <img class="location-card__image js-photo-open" src="${getLocationImage(location)}" alt="${escapeHtml(location.name)}" loading="lazy" data-action="photo" onerror="this.src='${categoryImages[location.category] || categoryImages["тарихи ғимарат"]}'">
       <div class="location-card__content">
         <div class="location-card__top">
           <span class="category-badge">${location.category}</span>
@@ -350,6 +354,11 @@ function bindEvents() {
 
     if (action === "favorite") {
       toggleFavorite(id);
+      return;
+    }
+
+    if (action === "photo") {
+      openPhotoViewer(id);
       return;
     }
 
@@ -393,16 +402,24 @@ function bindEvents() {
   elements.modalRoute.addEventListener("click", () => {
     if (selectedLocationId) openRoute(selectedLocationId);
   });
+  elements.modalImage.addEventListener("click", () => {
+    if (selectedLocationId) openPhotoViewer(selectedLocationId);
+  });
   elements.modalFlyTo.addEventListener("click", () => {
     if (selectedLocationId) {
       closeDetailsModal();
       flyToLocation(selectedLocationId);
     }
   });
+  elements.photoViewerClose.addEventListener("click", closePhotoViewer);
+  elements.photoViewer.addEventListener("click", (event) => {
+    if (event.target === elements.photoViewer) closePhotoViewer();
+  });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       elements.sidebar.classList.remove("is-open");
+      closePhotoViewer();
       closeDetailsModal();
     }
   });
@@ -439,6 +456,24 @@ function closeDetailsModal() {
   elements.detailsModal.classList.remove("is-open");
   elements.detailsModal.setAttribute("aria-hidden", "true");
   document.body.classList.remove("modal-open");
+}
+
+function openPhotoViewer(id) {
+  const location = locations.find((item) => item.id === id);
+  if (!location) return;
+
+  elements.photoViewerImage.src = getLocationImage(location);
+  elements.photoViewerImage.alt = location.name;
+  elements.photoViewerCaption.textContent = location.name;
+  elements.photoViewer.classList.add("is-open");
+  elements.photoViewer.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+}
+
+function closePhotoViewer() {
+  elements.photoViewer.classList.remove("is-open");
+  elements.photoViewer.setAttribute("aria-hidden", "true");
+  elements.photoViewerImage.src = "";
 }
 
 function openRoute(id) {
@@ -577,3 +612,4 @@ window.toggleTheme = toggleTheme;
 window.openDetailsModal = openDetailsModal;
 window.openRoute = openRoute;
 window.toggleFavorite = toggleFavorite;
+window.openPhotoViewer = openPhotoViewer;

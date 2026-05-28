@@ -538,3 +538,21 @@ locations.forEach((location) => {
   location.sourceUrl = imageInfo.sourceUrl;
   location.sourceLabel = imageInfo.sourceLabel;
 });
+
+const localPhotoCatalog = Object.fromEntries(
+  locations.map((location) => [
+    location.id,
+    {
+      image: `images/objects/location-${String(location.id).padStart(2, "0")}.jpg`,
+      sourceUrl: `images/objects/location-${String(location.id).padStart(2, "0")}.jpg`,
+      sourceLabel: "Жергілікті фото"
+    }
+  ])
+);
+
+locations.forEach((location) => {
+  const localPhoto = localPhotoCatalog[location.id];
+  location.image = localPhoto.image;
+  location.sourceUrl = localPhoto.sourceUrl;
+  location.sourceLabel = localPhoto.sourceLabel;
+});
